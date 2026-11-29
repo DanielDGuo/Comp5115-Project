@@ -3,27 +3,15 @@
 #include <stdbool.h>
 #include <stdio.h>
 
+#include "sdf_primitives.h"
+
 #define WIDTH 800
 #define HEIGHT 600
 
-static void draw_shape(SDL_Renderer *renderer, vec2 center, float size,
-                       vec4 color, mat4 transform) {
-    vec4 point = {center[0], center[1], 0.0f, 1.0f};
-    vec4 result;
-    glm_mat4_mulv(transform, point, result);
-
-    SDL_SetRenderDrawColor(renderer, (Uint8)(color[0] * 255.0f),
-                           (Uint8)(color[1] * 255.0f),
-                           (Uint8)(color[2] * 255.0f),
-                           (Uint8)(color[3] * 255.0f));
-
-    SDL_Rect rect = {
-        (int)(result[0] - size / 2.0f),
-        (int)(result[1] - size / 2.0f),
-        (int)size,
-        (int)size
-    };
-    SDL_RenderFillRect(renderer, &rect);
+static Uint8 clamp255(float value) {
+    if (value < 0.0f) return 0;
+    if (value > 255.0f) return 255;
+    return (Uint8)value;
 }
 
 int main(int argc, char *argv[]) {
@@ -36,7 +24,7 @@ int main(int argc, char *argv[]) {
     }
 
     SDL_Window *window = SDL_CreateWindow(
-        "Simple 2D Image Generator", SDL_WINDOWPOS_CENTERED,
+        "Circle and Box SDF", SDL_WINDOWPOS_CENTERED,
         SDL_WINDOWPOS_CENTERED, WIDTH, HEIGHT, SDL_WINDOW_SHOWN);
     if (window == NULL) {
         fprintf(stderr, "Window creation failed: %s\n", SDL_GetError());
@@ -66,28 +54,40 @@ int main(int argc, char *argv[]) {
         SDL_SetRenderDrawColor(renderer, 20, 24, 38, 255);
         SDL_RenderClear(renderer);
 
-        // cglm transformation: center the generated composition and rotate it.
-        mat4 transform;
-        glm_mat4_identity(transform);
-        vec3 translation = {WIDTH / 2.0f, HEIGHT / 2.0f, 0.0f};
-        glm_translate(transform, translation);
-        glm_rotate_z(transform, SDL_GetTicks() / 3000.0f, transform);
+        vec2 circle_center = {290.0f, 300.0f};
+        vec2 box_center = {510.0f, 300.0f};
 
-        const vec2 positions[] = {
-            {-120.0f, -70.0f}, {-40.0f, -110.0f}, {55.0f, -75.0f},
-            {115.0f, -10.0f}, {70.0f, 75.0f}, {-25.0f, 105.0f},
-            {-110.0f, 45.0f}
-        };
-        const vec4 colors[] = {
-            {0.95f, 0.32f, 0.36f, 1.0f}, {1.0f, 0.68f, 0.28f, 1.0f},
-            {0.98f, 0.88f, 0.42f, 1.0f}, {0.35f, 0.78f, 0.62f, 1.0f},
-            {0.30f, 0.66f, 0.92f, 1.0f}, {0.58f, 0.46f, 0.86f, 1.0f},
-            {0.92f, 0.45f, 0.72f, 1.0f}
-        };
+        for (int y = 0; y < HEIGHT; ++y) {
+            for (int x = 0; x < WIDTH; ++x) {
+                vec2 point = {(float)x, (float)y};
 
-        for (size_t i = 0; i < sizeof(positions) / sizeof(positions[0]); ++i) {
-            draw_shape(renderer, (float *)positions[i], 58.0f, (float *)colors[i],
-                       transform);
+                float circle_sdf = circle(point, circle_center, 120.0f);
+                float box_sdf = box(point, box_center, 220.0f, 180.0f);
+                float sdf = Union(circle_sdf, box_sdf);
+
+                Uint8 red;
+                Uint8 green;
+                Uint8 blue;
+
+                if (fabsf(sdf) < 2.0f) {
+                    red = 255;
+                    green = 255;
+                    blue = 255;
+                } else if (sdf < 0.0f) {
+                    float shade = 190.0f - fminf(-sdf, 80.0f);
+                    red = clamp255(shade * 0.35f);
+                    green = clamp255(shade * 0.75f);
+                    blue = clamp255(shade);
+                } else {
+                    float shade = 240.0f - fminf(sdf, 160.0f);
+                    red = clamp255(shade * 0.35f);
+                    green = clamp255(shade * 0.45f);
+                    blue = clamp255(shade * 0.55f);
+                }
+
+                SDL_SetRenderDrawColor(renderer, red, green, blue, 255);
+                SDL_RenderDrawPoint(renderer, x, y);
+            }
         }
 
         SDL_RenderPresent(renderer);
