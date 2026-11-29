@@ -6,6 +6,7 @@
 float circle(vec2 point, vec2 center, float radius);
 float box(vec2 point, vec2 center, float width, float height);
 float slab(vec2 point, vec2 center, vec2 normal, float thickness);
+float capsule(vec2 point, vec2 seg_a, vec2 seg_b, float radius);
 float Union(float a, float b);
 float Intersection(float a, float b);
 float Difference(float a, float b);
