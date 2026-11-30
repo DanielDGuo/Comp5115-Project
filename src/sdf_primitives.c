@@ -1,8 +1,5 @@
-#include <SDL2/SDL.h>
 #include <cglm/cglm.h>
 #include <math.h>
-#include <stdbool.h>
-#include <stdio.h>
 
 //Shapes
 float circle(vec2 point, vec2 center, float radius) {

@@ -1,10 +1,10 @@
 #include <SDL2/SDL.h>
 #include <cglm/cglm.h>
 #include <math.h>
-#include <stdbool.h>
 #include <stdio.h>
 
 #include "sdf_primitives.h"
+#include "multiphase.h"
 
 #define WINDOW_WIDTH 800
 #define WINDOW_HEIGHT 600
@@ -55,7 +55,7 @@ int main(int argc, char *argv[]) {
                 float sdf;
 
                 float circle1 = circle(point, (vec2){200.0f, 150.0f}, 80.0f);
-                float box1 = box(point, (vec2){600.0f, 150.0f}, 200.0f, 160.0f);
+                float box1 = box(point, (vec2){300.0f, 300.0f}, 200.0f, 160.0f);
                 float capsule1 = capsule(point, (vec2){525.0f, 450.0f}, (vec2){675.0f, 450.0f}, 32.0f);
                 float slab1 = slab(point, (vec2){200.0f, 450.0f}, (vec2){0.6f, 0.8f}, 50.0f);
 
@@ -78,10 +78,10 @@ int main(int argc, char *argv[]) {
                     blue = clamp255(shade);
                 //outside sdf
                 } else {
-                    float shade = 240.0f - fminf(sdf, 160.0f);
-                    red = clamp255(shade * 0.3f);
-                    green = clamp255(shade * 0.3f);
-                    blue = clamp255(shade * 0.3f);
+                    float shade = 255.0f - fminf(sdf, 230.0f);
+                    red = clamp255(shade);
+                    green = clamp255(shade);
+                    blue = clamp255(shade);
                 }
 
                 SDL_SetRenderDrawColor(renderer, red, green, blue, 255);
