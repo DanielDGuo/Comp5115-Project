@@ -52,31 +52,61 @@ int main(int argc, char *argv[]) {
         for (int y = 0; y < WINDOW_HEIGHT; ++y) {
             for (int x = 0; x < WINDOW_WIDTH; ++x) {
                 vec2 point = {(float)x, (float)y};
-                float sdf;
 
                 float circle1 = circle(point, (vec2){200.0f, 150.0f}, 80.0f);
                 float box1 = box(point, (vec2){300.0f, 300.0f}, 200.0f, 160.0f);
                 float capsule1 = capsule(point, (vec2){525.0f, 450.0f}, (vec2){675.0f, 450.0f}, 32.0f);
                 float slab1 = slab(point, (vec2){200.0f, 450.0f}, (vec2){0.6f, 0.8f}, 50.0f);
 
-                sdf = Union(Union(circle1, capsule1), Intersection(slab1, box1));
+                float boxPhase = box1;
+                float slabPhase = slab1;
+
+                float *boxPhases = SetPhase(boxPhase, 1);
+                float *slabPhases = SetPhase(slabPhase, 2);
+                float *slabOverBox = Over(boxPhases, slabPhases);
+
+                float phases[NUM_PHASES] = {
+                    circle1,
+                    slabOverBox[1],
+                    slabOverBox[2],
+                    capsule1,
+                    INFINITY,
+                    INFINITY,
+                    INFINITY
+                };
+
+                free(boxPhases);
+                free(slabPhases);
+                free(slabOverBox);
+
+                float sdf = MinPhase(phases);
+                int phaseIndex = MinPhaseIndex(phases);
 
                 Uint8 red;
                 Uint8 green;
                 Uint8 blue;
 
-                //sdf surface
-                if (fabsf(sdf) < 2.0f) {
+                // SDF surface
+                if (fabsf(sdf) < 1.0f) {
                     red = 255;
                     green = 255;
                     blue = 255;
-                //inside sdf
+                // Inside the nearest phase
                 } else if (sdf < 0.0f) {
+                    static const Uint8 phaseColours[NUM_PHASES][3] = {
+                        {255, 60, 60},
+                        {60, 255, 120},
+                        {60, 120, 255},
+                        {255, 255, 60},
+                        {255, 60, 255},
+                        {60, 255, 255},
+                        {180, 180, 180}
+                    };
                     float shade = 200.0f + sdf * 2.0f;
-                    red = clamp255(shade * 0.35f);
-                    green = clamp255(shade * 0.75f);
-                    blue = clamp255(shade);
-                //outside sdf
+                    red = clamp255(phaseColours[phaseIndex][0] * shade / 200.0f);
+                    green = clamp255(phaseColours[phaseIndex][1] * shade / 200.0f);
+                    blue = clamp255(phaseColours[phaseIndex][2] * shade / 200.0f);
+                // Outside all phases
                 } else {
                     float shade = 255.0f - fminf(sdf, 230.0f);
                     red = clamp255(shade);

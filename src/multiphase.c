@@ -76,10 +76,8 @@ float* Under(float phasesA[NUM_PHASES], float phasesB[NUM_PHASES]) {
 
     for (int i = 0; i < NUM_PHASES; i++) {
         for (int j = 0; j < NUM_PHASES; j++) {
-            if (i == j) {
-                break; // Skip the same phase
-            } else {
-                o[i] = fmin(o[i], phasesA[i]); // Take the minimum distance for different phases
+            if (i != j) {
+                o[i] = fminf(o[i], phasesA[j]); // Minimum distance in every other phase
             }
         }
     }
