@@ -55,12 +55,8 @@ float Union(float a, float b) {
     return fminf(a, b);
 }
 
-float Intersection(float a, float b) {
-    return fmaxf(a, b);
-}
-
-float Difference(float a, float b) {
-    return fmaxf(a, -b);
+float TernaryUnion(float a, float b, float c) {
+    return fminf(fminf(a, b), c);
 }
 
 float SmoothUnion(float a, float b, float radius) {
@@ -70,6 +66,23 @@ float SmoothUnion(float a, float b, float radius) {
     radius *= 6.0f;
     float h = fmaxf(radius - fabsf(a - b), 0.0f) / radius;
     return Union(a, b) - h * h * h * radius * (1.0f / 6.0f);
+}
+
+float Intersection(float a, float b) {
+    return fmaxf(a, b);
+}
+
+float Difference(float a, float b) {
+    return fmaxf(a, -b);
+}
+
+float SmoothDifference(float a, float b, float radius) {
+    if (radius <= 0.0f)
+        return Difference(a, b);
+
+    radius *= 6.0f;
+    float h = fmaxf(radius - fabsf(a + b), 0.0f) / radius;
+    return Difference(a, b) + h * h * h * radius * (1.0f / 6.0f);
 }
 
 float Offset(float a, float offset) {
