@@ -44,8 +44,6 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    bool running = true;
-
     SDL_SetRenderDrawColor(renderer, 20, 24, 38, 255);
     SDL_RenderClear(renderer);
 
@@ -57,7 +55,9 @@ int main(int argc, char *argv[])
 
             // get the multiphase setup for the current point
             // float *phases = ExampleMultiphaseSetup(point);
-            float *phases = circleOperations(point);
+            // float *phases = CircleOperations(point);
+            // float *phases = SinglePhaseExample(point);
+            float *phases = SinglePhaseUnionExample(point);
 
             float sdf = MinPhase(phases);
             int phaseIndex = MinPhaseIndex(phases);
@@ -103,6 +103,7 @@ int main(int argc, char *argv[])
 
     SDL_RenderPresent(renderer);
 
+    bool running = true;
     while (running)
     {
         SDL_Event event;

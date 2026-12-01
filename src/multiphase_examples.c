@@ -2,7 +2,6 @@
 #include "multiphase_examples.h"
 #include "sdf_primitives.h"
 
-#include <math.h>
 #include <stdlib.h>
 #include <cglm/cglm.h>
 
@@ -32,7 +31,7 @@ float *ExampleMultiphaseSetup(vec2 point)
     return phases;
 }
 
-float *circleOperations(vec2 point)
+float *CircleOperations(vec2 point)
 {
     //SDF definitions
     float OverCircle1 = circle(point, (vec2){500.0f, 400.0f}, 80.0f);
@@ -70,5 +69,38 @@ float *circleOperations(vec2 point)
     free(PhaseChangeResult);
     free(PhaseChangeUnderContact);
     free(ContactResult);
+    return phases;
+}
+
+float *SinglePhaseExample(vec2 point)
+{
+    float circle1 = circle(point, (vec2){450.0f, 400.0f}, 80.0f);
+    float box1 = box(point, (vec2){500.0f, 500.0f}, 200.0f, 160.0f);
+    float capsule1 = capsule(point, (vec2){450.0f, 450.0f}, (vec2){550.0f, 400.0f}, 32.0f);
+    float slab1 = slab(point, (vec2){400.0f, 650.0f}, (vec2){0.6f, 0.8f}, 50.0f);
+
+    // Multiphase Leaf Nodes
+    float intersection1 = Intersection(box1, slab1);
+    float union1 = Union(capsule1, circle1);
+    float SDFUnion = Union(intersection1, union1);
+
+    float *phases = SetPhase(SDFUnion, 0);
+
+    return phases;
+}
+float *SinglePhaseUnionExample(vec2 point)
+{
+    float circle1 = circle(point, (vec2){450.0f, 400.0f}, 80.0f);
+    float box1 = box(point, (vec2){500.0f, 500.0f}, 200.0f, 160.0f);
+    float capsule1 = capsule(point, (vec2){450.0f, 450.0f}, (vec2){550.0f, 400.0f}, 32.0f);
+    float slab1 = slab(point, (vec2){400.0f, 650.0f}, (vec2){0.6f, 0.8f}, 50.0f);
+
+    // Multiphase Leaf Nodes
+    float intersection1 = Union(box1, slab1);
+    float union1 = Union(capsule1, circle1);
+    float SDFUnion = Union(intersection1, union1);
+
+    float *phases = SetPhase(SDFUnion, 0);
+
     return phases;
 }
