@@ -6,7 +6,8 @@
 #include <stdlib.h>
 #include <cglm/cglm.h>
 
-float *ExampleMultiphaseSetup(vec2 point){
+float *ExampleMultiphaseSetup(vec2 point)
+{
     float circle1 = circle(point, (vec2){200.0f, 150.0f}, 80.0f);
     float box1 = box(point, (vec2){300.0f, 300.0f}, 200.0f, 160.0f);
     float capsule1 = capsule(point, (vec2){200.0f, 200.0f}, (vec2){300.0f, 150.0f}, 32.0f);
@@ -28,5 +29,44 @@ float *ExampleMultiphaseSetup(vec2 point){
     free(slabPhase);
     free(slabOverBox);
     free(sphereContactCircle);
+    return phases;
+}
+
+float *circleOperations(vec2 point)
+{
+    //SDF definitions
+    float OverCircle1 = circle(point, (vec2){500.0f, 400.0f}, 80.0f);
+    float OverCircle2 = circle(point, (vec2){500.0f, 500.0f}, 80.0f);
+
+    float PhaseChangeCircle1 = circle(point, (vec2){700.0f, 400.0f}, 80.0f);
+    float PhaseChangeCircle2 = circle(point, (vec2){700.0f, 500.0f}, 80.0f);
+
+    float ContactCircle1 = circle(point, (vec2){900.0f, 400.0f}, 80.0f);
+    float ContactCircle2 = circle(point, (vec2){900.0f, 500.0f}, 80.0f);
+
+    //Phase setup
+    float *OverCircle1Phase = SetPhase(OverCircle1, 0);
+    float *OverCircle2Phase = SetPhase(OverCircle2, 1);
+
+    //Only one phase is changed, the other remains unchanged as it is unneeded for the phase change operation
+    float *PhaseChangeCircle1Phase = SetPhase(PhaseChangeCircle1, 2);
+
+    float *ContactCircle1Phase = SetPhase(ContactCircle1, 4);
+    float *ContactCircle2Phase = SetPhase(ContactCircle2, 5);
+
+    float *OverResult = Over(OverCircle1Phase, OverCircle2Phase);
+    float *PhaseChangeResult = PhaseChange(PhaseChangeCircle1Phase, PhaseChangeCircle2, 2, 3);
+    float *ContactResult = Contact(ContactCircle1, ContactCircle2, 4, 5, 0.728f);
+
+    float *phases = Over(OverResult, Under(PhaseChangeResult, ContactResult));
+
+    free(OverCircle1Phase);
+    free(OverCircle2Phase);
+    free(PhaseChangeCircle1Phase);
+    free(ContactCircle1Phase);
+    free(ContactCircle2Phase);
+    free(OverResult);
+    free(PhaseChangeResult);
+    free(ContactResult);
     return phases;
 }
