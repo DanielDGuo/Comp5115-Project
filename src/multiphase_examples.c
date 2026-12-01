@@ -58,7 +58,8 @@ float *circleOperations(vec2 point)
     float *PhaseChangeResult = PhaseChange(PhaseChangeCircle1Phase, PhaseChangeCircle2, 2, 3);
     float *ContactResult = Contact(ContactCircle1, ContactCircle2, 4, 5, 0.728f);
 
-    float *phases = Over(OverResult, Under(PhaseChangeResult, ContactResult));
+    float *PhaseChangeUnderContact = Under(PhaseChangeResult, ContactResult);
+    float *phases = Over(OverResult, PhaseChangeUnderContact);
 
     free(OverCircle1Phase);
     free(OverCircle2Phase);
@@ -67,6 +68,7 @@ float *circleOperations(vec2 point)
     free(ContactCircle2Phase);
     free(OverResult);
     free(PhaseChangeResult);
+    free(PhaseChangeUnderContact);
     free(ContactResult);
     return phases;
 }

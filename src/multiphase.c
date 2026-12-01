@@ -1,6 +1,8 @@
 #include "sdf_primitives.h"
 #include "multiphase.h"
 
+#include <stdlib.h>
+
 //signed distance to closest phase
 float MinPhase(float phases[NUM_PHASES]) {
     int min = phases[0]; // Assume the first element is the smallest
@@ -97,7 +99,10 @@ float* Under(float phasesA[NUM_PHASES], float phasesB[NUM_PHASES]) {
 
 //Single phase Under
 float* SingleUnder(float* a, float b, int phaseIndexB) {
-    return Under(a, SetPhase(b, phaseIndexB));
+    float* phaseB = SetPhase(b, phaseIndexB);
+    float* result = Under(a, phaseB);
+    free(phaseB);
+    return result;
 }
 
 //Over operation: B is over A
