@@ -1,12 +1,7 @@
 #ifndef MULTIPHASE_H
 #define MULTIPHASE_H
 
-#include <math.h>
-#include <stdlib.h>
-#include <cglm/cglm.h>
-
 #define NUM_PHASES 7
-#define PHASE_COLOURS { {255, 0, 0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 0}, {255, 0, 255}, {0, 255, 255}, {0, 0, 0} }
 
 float MinPhase(float phases[NUM_PHASES]);
 int MinPhaseIndex(float phases[NUM_PHASES]);

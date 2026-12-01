@@ -31,12 +31,12 @@ float slab(vec2 point, vec2 center, vec2 normal, float thickness) {
     return fabsf(glm_vec2_dot(delta, normalized)) - thickness / 2.0f;
 }
 
-float capsule(vec2 point, vec2 seg_a, vec2 seg_b, float radius) {
+float capsule(vec2 point, vec2 point_a, vec2 point_b, float radius) {
     vec2 pa;
-    glm_vec2_sub(point, seg_a, pa);
+    glm_vec2_sub(point, point_a, pa);
 
     vec2 ba;
-    glm_vec2_sub(seg_b, seg_a, ba);
+    glm_vec2_sub(point_b, point_a, ba);
     
     float h = glm_clamp(glm_vec2_dot(pa, ba) / glm_vec2_dot(ba, ba), 0.0f, 1.0f);
     
