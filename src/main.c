@@ -10,7 +10,7 @@
 #define WINDOW_WIDTH 1600
 #define WINDOW_HEIGHT 1000
 
-static Uint8 clamp255(float value)
+static Uint8 clampColour(float value)
 {
     if (value < 0.0f)
         return 0;
@@ -25,7 +25,7 @@ int main(int argc, char *argv[])
     (void)argv;
 
     SDL_Window *window = SDL_CreateWindow(
-        "SDF Primitive Gallery", SDL_WINDOWPOS_CENTERED,
+        "2D Phasetree", SDL_WINDOWPOS_CENTERED,
         SDL_WINDOWPOS_CENTERED, WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_SHOWN);
     if (window == NULL)
     {
@@ -44,7 +44,6 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    SDL_SetRenderDrawColor(renderer, 20, 24, 38, 255);
     SDL_RenderClear(renderer);
 
     for (int y = 0; y < WINDOW_HEIGHT; ++y)
@@ -83,16 +82,16 @@ int main(int argc, char *argv[])
             else if (sdf < 0.0f) // Inside the nearest phase
             {
                 float shade = 200.0f + sdf * 2.0f;
-                red = clamp255(PHASE_COLOURS[phaseIndex][0] * shade / 200.0f);
-                green = clamp255(PHASE_COLOURS[phaseIndex][1] * shade / 200.0f);
-                blue = clamp255(PHASE_COLOURS[phaseIndex][2] * shade / 200.0f);
+                red = clampColour(PHASE_COLOURS[phaseIndex][0] * shade / 200.0f);
+                green = clampColour(PHASE_COLOURS[phaseIndex][1] * shade / 200.0f);
+                blue = clampColour(PHASE_COLOURS[phaseIndex][2] * shade / 200.0f);
             }
             else // Outside all phases
             {
                 float shade = 255.0f - fminf(sdf, 230.0f);
-                red = clamp255(shade);
-                green = clamp255(shade);
-                blue = clamp255(shade);
+                red = clampColour(shade);
+                green = clampColour(shade);
+                blue = clampColour(shade);
             }
 
             SDL_SetRenderDrawColor(renderer, red, green, blue, 255);
