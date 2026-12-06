@@ -10,6 +10,10 @@
 #define WINDOW_WIDTH 1600
 #define WINDOW_HEIGHT 1000
 
+#define CONTOURS true
+#define CONTOUR_SPACING 10.0f
+#define CONTOUR_THICKNESS 0.05f
+
 static Uint8 clampColour(float value)
 {
     if (value < 0.0f)
@@ -82,6 +86,10 @@ int main(int argc, char *argv[])
             else if (sdf < 0.0f) // Inside the nearest phase
             {
                 float shade = 200.0f + sdf * 2.0f;
+                if (CONTOURS && sdf / CONTOUR_SPACING - floor(sdf / CONTOUR_SPACING) < CONTOUR_THICKNESS)
+                {
+                    shade *= 0.2f;
+                }
                 red = clampColour(PHASE_COLOURS[phaseIndex][0] * shade / 200.0f);
                 green = clampColour(PHASE_COLOURS[phaseIndex][1] * shade / 200.0f);
                 blue = clampColour(PHASE_COLOURS[phaseIndex][2] * shade / 200.0f);
@@ -89,6 +97,10 @@ int main(int argc, char *argv[])
             else // Outside all phases
             {
                 float shade = 255.0f - fminf(sdf, 230.0f);
+                if (CONTOURS && sdf / CONTOUR_SPACING - floor(sdf / CONTOUR_SPACING) < CONTOUR_THICKNESS)
+                {
+                    shade *= 0.2f;
+                }
                 red = clampColour(shade);
                 green = clampColour(shade);
                 blue = clampColour(shade);
