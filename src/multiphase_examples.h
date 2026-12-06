@@ -2,10 +2,22 @@
 #define MULTIPHASE_EXAMPLES_H
 
 #include <cglm/cglm.h>
+#include <SDL2/SDL.h>
+
+#include "multiphase.h"
+
+typedef Uint8 PhaseColours[NUM_PHASES][3];
+
+typedef enum {
+    Default,
+    Grayscale
+} PhaseColourPalette;
 
 float *ExampleMultiphaseSetup(vec2 point);
 float *CircleOperations(vec2 point);
 float *SinglePhaseExample(vec2 point);
 float *SinglePhaseUnionExample(vec2 point);
+
+const PhaseColours *GetPhaseColours(PhaseColourPalette palette);
 
 #endif // MULTIPHASE_EXAMPLES_H

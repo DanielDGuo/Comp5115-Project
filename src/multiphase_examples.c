@@ -3,7 +3,38 @@
 #include "sdf_primitives.h"
 
 #include <stdlib.h>
+#include <string.h>
 #include <cglm/cglm.h>
+
+static const PhaseColours DEFAULT_PHASE_COLOURS = {
+    {255, 0, 0},
+    {0, 255, 0},
+    {0, 0, 255},
+    {255, 255, 0},
+    {255, 0, 255},
+    {0, 255, 255},
+    {0, 0, 0}
+};
+
+static const PhaseColours GRAYSCALE_PHASE_COLOURS = {
+    {32, 32, 32},
+    {64, 64, 64},
+    {96, 96, 96},
+    {128, 128, 128},
+    {160, 160, 160},
+    {192, 192, 192},
+    {224, 224, 224}
+};
+
+const PhaseColours *GetPhaseColours(PhaseColourPalette palette)
+{
+    if (palette == Grayscale)
+    {
+        return &GRAYSCALE_PHASE_COLOURS;
+    }
+
+    return &DEFAULT_PHASE_COLOURS;
+}
 
 float *ExampleMultiphaseSetup(vec2 point)
 {
@@ -33,7 +64,7 @@ float *ExampleMultiphaseSetup(vec2 point)
 
 float *CircleOperations(vec2 point)
 {
-    //SDF definitions
+    // SDF definitions
     float OverCircle1 = circle(point, (vec2){500.0f, 400.0f}, 80.0f);
     float OverCircle2 = circle(point, (vec2){500.0f, 500.0f}, 80.0f);
 
@@ -43,11 +74,11 @@ float *CircleOperations(vec2 point)
     float ContactCircle1 = circle(point, (vec2){900.0f, 400.0f}, 80.0f);
     float ContactCircle2 = circle(point, (vec2){900.0f, 500.0f}, 80.0f);
 
-    //Phase setup
+    // Phase setup
     float *OverCircle1Phase = SetPhase(OverCircle1, 0);
     float *OverCircle2Phase = SetPhase(OverCircle2, 1);
 
-    //Only one phase is changed, the other remains unchanged as it is unneeded for the phase change operation
+    // Only one phase is changed, the other remains unchanged as it is unneeded for the phase change operation
     float *PhaseChangeCircle1Phase = SetPhase(PhaseChangeCircle1, 2);
 
     float *ContactCircle1Phase = SetPhase(ContactCircle1, 4);

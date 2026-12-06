@@ -50,6 +50,8 @@ int main(int argc, char *argv[])
 
     SDL_RenderClear(renderer);
 
+    const PhaseColours *phase_colours = GetPhaseColours(Default);
+
     for (int y = 0; y < WINDOW_HEIGHT; ++y)
     {
         for (int x = 0; x < WINDOW_WIDTH; ++x)
@@ -58,9 +60,9 @@ int main(int argc, char *argv[])
 
             // get the multiphase setup for the current point
             // float *phases = ExampleMultiphaseSetup(point);
-            // float *phases = CircleOperations(point);
+            float *phases = CircleOperations(point);
             // float *phases = SinglePhaseExample(point);
-            float *phases = SinglePhaseUnionExample(point);
+            // float *phases = SinglePhaseUnionExample(point);
 
             float sdf = MinPhase(phases);
             int phaseIndex = MinPhaseIndex(phases);
@@ -68,14 +70,6 @@ int main(int argc, char *argv[])
             Uint8 red;
             Uint8 green;
             Uint8 blue;
-            static const Uint8 PHASE_COLOURS[NUM_PHASES][3] = {
-                {255, 0, 0},
-                {0, 255, 0},
-                {0, 0, 255},
-                {255, 255, 0},
-                {255, 0, 255},
-                {0, 255, 255},
-                {0, 0, 0}};
 
             if (fabsf(sdf) < 1.0f) // SDF surface
             {
@@ -90,9 +84,9 @@ int main(int argc, char *argv[])
                 {
                     shade *= 0.2f;
                 }
-                red = clampColour(PHASE_COLOURS[phaseIndex][0] * shade / 200.0f);
-                green = clampColour(PHASE_COLOURS[phaseIndex][1] * shade / 200.0f);
-                blue = clampColour(PHASE_COLOURS[phaseIndex][2] * shade / 200.0f);
+                red = clampColour((*phase_colours)[phaseIndex][0] * shade / 200.0f);
+                green = clampColour((*phase_colours)[phaseIndex][1] * shade / 200.0f);
+                blue = clampColour((*phase_colours)[phaseIndex][2] * shade / 200.0f);
             }
             else // Outside all phases
             {
