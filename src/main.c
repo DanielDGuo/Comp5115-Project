@@ -55,6 +55,9 @@ int main(int argc, char *argv[])
 
     SDL_RenderClear(renderer);
 
+    // const PhaseColours *phase_colours = GetPhaseColours(Default);
+    // const PhaseColours *phase_colours = GetPhaseColours(Greyscale);
+    // const PhaseColours *phase_colours = GetPhaseColours(IceCone);
     const PhaseColours *phase_colours = GetPhaseColours(SandTimer);
 
     for (int y = 0; y < WINDOW_HEIGHT; ++y)
