@@ -28,12 +28,14 @@ static const PhaseColours GRAYSCALE_PHASE_COLOURS = {
 
 const PhaseColours *GetPhaseColours(PhaseColourPalette palette)
 {
-    if (palette == Grayscale)
+    switch (palette)
     {
+    case Grayscale:
         return &GRAYSCALE_PHASE_COLOURS;
+    case Default:
+    default:
+        return &DEFAULT_PHASE_COLOURS;
     }
-
-    return &DEFAULT_PHASE_COLOURS;
 }
 
 float *ExampleMultiphaseSetup(vec2 point)
@@ -132,6 +134,21 @@ float *SinglePhaseUnionExample(vec2 point)
     float SDFUnion = Union(intersection1, union1);
 
     float *phases = SetPhase(SDFUnion, 0);
+
+    return phases;
+}
+float *OtherShapes(vec2 point)
+{
+    vec2 vertices[5] = {
+        {300.0f, 300.0f},
+        {400.0f, 250.0f},
+        {500.0f, 300.0f},
+        {450.0f, 400.0f},
+        {350.0f, 400.0f}
+    };
+
+    float ngon1 = ngon(point, vertices, 5);
+    float *phases = SetPhase(ngon1, 0);
 
     return phases;
 }

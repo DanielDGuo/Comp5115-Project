@@ -48,6 +48,8 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    const Uint64 render_start = SDL_GetPerformanceCounter();
+
     SDL_RenderClear(renderer);
 
     const PhaseColours *phase_colours = GetPhaseColours(Default);
@@ -60,9 +62,10 @@ int main(int argc, char *argv[])
 
             // get the multiphase setup for the current point
             // float *phases = ExampleMultiphaseSetup(point);
-            float *phases = CircleOperations(point);
+            // float *phases = CircleOperations(point);
             // float *phases = SinglePhaseExample(point);
             // float *phases = SinglePhaseUnionExample(point);
+            float *phases = OtherShapes(point);
 
             float sdf = MinPhase(phases);
             int phaseIndex = MinPhaseIndex(phases);
@@ -107,6 +110,23 @@ int main(int argc, char *argv[])
     }
 
     SDL_RenderPresent(renderer);
+
+    const Uint64 render_end = SDL_GetPerformanceCounter();
+    const double elapsed_seconds =
+        (double)(render_end - render_start) /
+        (double)SDL_GetPerformanceFrequency();
+
+    FILE *log_file = fopen("render_time.log", "a");
+    if (log_file != NULL)
+    {
+        fprintf(log_file, "Image generated in %.3f seconds (%.0f ms)\n",
+                elapsed_seconds, elapsed_seconds * 1000.0);
+        fclose(log_file);
+    }
+    else
+    {
+        fprintf(stderr, "Failed to open render_time.log for writing\n");
+    }
 
     bool running = true;
     while (running)

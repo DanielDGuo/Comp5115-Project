@@ -1,5 +1,6 @@
 #include <cglm/cglm.h>
 #include <math.h>
+#include <stdbool.h>
 
 //Shapes
 float circle(vec2 point, vec2 center, float radius) {
@@ -47,6 +48,47 @@ float capsule(vec2 point, vec2 point_a, vec2 point_b, float radius) {
     glm_vec2_sub(pa, ba_h, pa_ba_h);
 
     return glm_vec2_norm(pa_ba_h) - radius;
+}
+
+float ngon(vec2 point, const vec2 *vertices, int num_vertices) {
+    if (vertices == NULL || num_vertices <= 2)
+        return INFINITY;
+
+    float minimum_distance_squared = INFINITY;
+    bool inside = false;
+
+    for (int i = 0, j = num_vertices - 1; i < num_vertices; j = i++) {
+        float segment_x = vertices[j][0] - vertices[i][0];
+        float segment_y = vertices[j][1] - vertices[i][1];
+        float point_x = point[0] - vertices[i][0];
+        float point_y = point[1] - vertices[i][1];
+
+        float segment_length_squared = segment_x * segment_x + segment_y * segment_y;
+        float h = segment_length_squared > 0.0f
+            ? glm_clamp((point_x * segment_x + point_y * segment_y) / segment_length_squared,
+                        0.0f, 1.0f)
+            : 0.0f;
+
+        float dx = point_x - segment_x * h;
+        float dy = point_y - segment_y * h;
+        float distance_squared = dx * dx + dy * dy;
+        if (distance_squared < minimum_distance_squared)
+            minimum_distance_squared = distance_squared;
+
+        bool crosses = (vertices[i][1] > point[1]) != (vertices[j][1] > point[1]);
+        if (crosses) {
+            float intersection_x = (vertices[j][0] - vertices[i][0])
+                * (point[1] - vertices[i][1])
+                / (vertices[j][1] - vertices[i][1])
+                + vertices[i][0];
+
+            if (point[0] < intersection_x)
+                inside = !inside;
+        }
+    }
+
+    float distance = sqrtf(minimum_distance_squared);
+    return inside ? -distance : distance;
 }
 
 //Basic Operations

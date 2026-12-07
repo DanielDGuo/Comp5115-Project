@@ -17,6 +17,7 @@ float *ExampleMultiphaseSetup(vec2 point);
 float *CircleOperations(vec2 point);
 float *SinglePhaseExample(vec2 point);
 float *SinglePhaseUnionExample(vec2 point);
+float *OtherShapes(vec2 point);
 
 const PhaseColours *GetPhaseColours(PhaseColourPalette palette);
 
