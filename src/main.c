@@ -10,9 +10,12 @@
 #define WINDOW_WIDTH 1600
 #define WINDOW_HEIGHT 1000
 
-#define CONTOURS true
+#define SHADING false
+
+#define CONTOURS false
 #define CONTOUR_SPACING 10.0f
 #define CONTOUR_THICKNESS 0.05f
+
 
 static Uint8 clampColour(float value)
 {
@@ -52,7 +55,7 @@ int main(int argc, char *argv[])
 
     SDL_RenderClear(renderer);
 
-    const PhaseColours *phase_colours = GetPhaseColours(Default);
+    const PhaseColours *phase_colours = GetPhaseColours(SandTimer);
 
     for (int y = 0; y < WINDOW_HEIGHT; ++y)
     {
@@ -65,7 +68,9 @@ int main(int argc, char *argv[])
             // float *phases = CircleOperations(point);
             // float *phases = SinglePhaseExample(point);
             // float *phases = SinglePhaseUnionExample(point);
-            float *phases = OtherShapes(point);
+            // float *phases = OtherShapes(point);
+            // float *phases = IceCone(point);
+            float *phases = Hourglass(point);
 
             float sdf = MinPhase(phases);
             int phaseIndex = MinPhaseIndex(phases);
@@ -74,15 +79,18 @@ int main(int argc, char *argv[])
             Uint8 green;
             Uint8 blue;
 
-            if (fabsf(sdf) < 1.0f) // SDF surface
+            if (fabsf(sdf) < 0.5f) // SDF surface
             {
-                red = 255;
-                green = 255;
-                blue = 255;
+                red = 0;
+                green = 0;
+                blue = 0;
             }
             else if (sdf < 0.0f) // Inside the nearest phase
             {
-                float shade = 200.0f + sdf * 2.0f;
+                float shade = 200.0f;
+                if (SHADING){
+                    shade = 200.0f + sdf * 2.0f;
+                }
                 if (CONTOURS && sdf / CONTOUR_SPACING - floor(sdf / CONTOUR_SPACING) < CONTOUR_THICKNESS)
                 {
                     shade *= 0.2f;
@@ -93,7 +101,10 @@ int main(int argc, char *argv[])
             }
             else // Outside all phases
             {
-                float shade = 255.0f - fminf(sdf, 230.0f);
+                float shade = 200.0f;
+                if (SHADING){
+                    shade = 255.0f - fminf(sdf, 230.0f);
+                }
                 if (CONTOURS && sdf / CONTOUR_SPACING - floor(sdf / CONTOUR_SPACING) < CONTOUR_THICKNESS)
                 {
                     shade *= 0.2f;
@@ -134,7 +145,7 @@ int main(int argc, char *argv[])
         SDL_Event event;
         while (SDL_PollEvent(&event))
         {
-            if (event.type == SDL_QUIT || event.key.keysym.sym == SDLK_ESCAPE)
+            if (event.key.keysym.sym == SDLK_ESCAPE || event.type == SDL_QUIT)
             {
                 running = false;
             }

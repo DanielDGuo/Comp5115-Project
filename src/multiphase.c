@@ -5,7 +5,7 @@
 
 //signed distance to closest phase
 float MinPhase(float phases[NUM_PHASES]) {
-    int min = phases[0]; // Assume the first element is the smallest
+    float min = phases[0]; // Start with the first phase as the minimum
     
     for (int i = 1; i < NUM_PHASES; i++) {
         if (phases[i] < min) {
@@ -17,7 +17,7 @@ float MinPhase(float phases[NUM_PHASES]) {
 
 //signed distance to closest phase
 int MinPhaseIndex(float phases[NUM_PHASES]) {
-    int min = phases[0]; // Assume the first element is the smallest
+    float min = phases[0]; // Start with the first phase as the minimum
     int minIndex = 0;
     
     for (int i = 1; i < NUM_PHASES; i++) {

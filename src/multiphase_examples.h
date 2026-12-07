@@ -10,7 +10,9 @@ typedef Uint8 PhaseColours[NUM_PHASES][3];
 
 typedef enum {
     Default,
-    Grayscale
+    Grayscale,
+    Neapolitan,
+    SandTimer
 } PhaseColourPalette;
 
 float *ExampleMultiphaseSetup(vec2 point);
@@ -18,6 +20,8 @@ float *CircleOperations(vec2 point);
 float *SinglePhaseExample(vec2 point);
 float *SinglePhaseUnionExample(vec2 point);
 float *OtherShapes(vec2 point);
+float *IceCone(vec2 point);
+float *Hourglass(vec2 point);
 
 const PhaseColours *GetPhaseColours(PhaseColourPalette palette);
 
