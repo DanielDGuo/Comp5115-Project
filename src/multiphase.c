@@ -49,8 +49,8 @@ float* SetPhase(float sdf, int phaseIndex) {
     return phases;
 }
 
-float* GetPhase(float phases[NUM_PHASES], int phaseIndex) {
-    return SetPhase(phases[phaseIndex], phaseIndex);
+float GetPhase(float phases[NUM_PHASES], int phaseIndex) {
+    return phases[phaseIndex];
 }
 
 
@@ -59,15 +59,16 @@ float* RemovePhase(float phases[NUM_PHASES], int phaseIndex) {
     return phases;
 }
 
+//MULTIPHASE OPERATORS
+
 float* ShrinkPhases(float phases[NUM_PHASES], float r) {
     for (int i = 0; i < NUM_PHASES; i++) {
-        phases[i] += r; // Increase the distance to each phase by r
+        phases[i] -= r; // Increase the distance to each phase by r
     }
     return phases;
 }
 
 
-//MULTIPHASE OPERATORS
 
 //Under operation: B is under A
 float* Under(float phasesA[NUM_PHASES], float phasesB[NUM_PHASES]) {

@@ -7,10 +7,10 @@ float MinPhase(float phases[NUM_PHASES]);
 int MinPhaseIndex(float phases[NUM_PHASES]);
 float DistanceToPhase(float phases[NUM_PHASES], int phaseIndex);
 float* SetPhase(float sdf, int phaseIndex);
-float* GetPhase(float phases[NUM_PHASES], int phaseIndex);
+float GetPhase(float phases[NUM_PHASES], int phaseIndex);
 float* RemovePhase(float phases[NUM_PHASES], int phaseIndex);
-float* ShrinkPhases(float phases[NUM_PHASES], float r);
 
+float* ShrinkPhases(float phases[NUM_PHASES], float r);
 float* Under(float phasesA[NUM_PHASES], float phasesB[NUM_PHASES]);
 float* Over(float phasesA[NUM_PHASES], float phasesB[NUM_PHASES]);
 float* SingleUnder(float* a, float b, int phaseIndexB);
