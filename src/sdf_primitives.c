@@ -97,10 +97,6 @@ float Union(float a, float b) {
     return fminf(a, b);
 }
 
-float TernaryUnion(float a, float b, float c) {
-    return fminf(fminf(a, b), c);
-}
-
 float SmoothUnion(float a, float b, float radius) {
     if (radius <= 0.0f)
         return Union(a, b);
