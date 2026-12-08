@@ -3,7 +3,6 @@
 #include "sdf_primitives.h"
 
 #include <stdlib.h>
-#include <string.h>
 #include <cglm/cglm.h>
 
 static const PhaseColours DEFAULT_PHASE_COLOURS = {
@@ -90,14 +89,28 @@ float *ExampleMultiphaseSetup(vec2 point)
 float *CircleOperations(vec2 point)
 {
     // SDF definitions
-    float OverCircle1 = circle(point, (vec2){500.0f, 400.0f}, 80.0f);
-    float OverCircle2 = circle(point, (vec2){500.0f, 500.0f}, 80.0f);
+    float OverCircle1 = circle(point, (vec2){150.0f, 150.0f}, 80.0f);
+    float OverCircle2 = circle(point, (vec2){150.0f, 200.0f}, 80.0f);
 
-    float PhaseChangeCircle1 = circle(point, (vec2){700.0f, 400.0f}, 80.0f);
-    float PhaseChangeCircle2 = circle(point, (vec2){700.0f, 500.0f}, 80.0f);
+    float PhaseChangeCircle1 = circle(point, (vec2){350.0f, 150.0f}, 80.0f);
+    float PhaseChangeCircle2 = circle(point, (vec2){350.0f, 200.0f}, 80.0f);
 
-    float ContactCircle1 = circle(point, (vec2){900.0f, 400.0f}, 80.0f);
-    float ContactCircle2 = circle(point, (vec2){900.0f, 500.0f}, 80.0f);
+    float ContactCircle1 = circle(point, (vec2){550.0f, 150.0f}, 80.0f);
+    float ContactCircle2 = circle(point, (vec2){550.0f, 200.0f}, 80.0f);
+
+    float SUCircle1 = circle(point, (vec2){750.0f, 150.0f}, 80.0f);
+    float SUCircle2 = circle(point, (vec2){750.0f, 300.0f}, 80.0f);
+    float SUResult = SmoothUnion(SUCircle1, SUCircle2, 20.0f);
+
+    float SDCircle1 = circle(point, (vec2){950.0f, 150.0f}, 80.0f);
+    float SDCircle2 = circle(point, (vec2){950.0f, 300.0f}, 80.0f);
+    float SDResult = SmoothDifference(SDCircle1, SDCircle2, 20.0f);
+
+    float OffsetCircle = circle(point, (vec2){1150.0f, 150.0f}, 80.0f);
+    float OffsetResult = Offset(OffsetCircle, 20.0f);
+
+    float SmoothContactCircle1 = circle(point, (vec2){1350.0f, 150.0f}, 80.0f);
+    float SmoothContactCircle2 = circle(point, (vec2){1350.0f, 200.0f}, 80.0f);
 
     // Phase setup
     float *OverCircle1Phase = SetPhase(OverCircle1, 0);
@@ -106,25 +119,27 @@ float *CircleOperations(vec2 point)
     // Only one phase is changed, the other remains unchanged as it is unneeded for the phase change operation
     float *PhaseChangeCircle1Phase = SetPhase(PhaseChangeCircle1, 2);
 
-    float *ContactCircle1Phase = SetPhase(ContactCircle1, 4);
-    float *ContactCircle2Phase = SetPhase(ContactCircle2, 5);
 
     float *OverResult = Over(OverCircle1Phase, OverCircle2Phase);
     float *PhaseChangeResult = PhaseChange(PhaseChangeCircle1Phase, PhaseChangeCircle2, 2, 3);
-    float *ContactResult = Contact(ContactCircle1, ContactCircle2, 4, 5, 0.728f);
+    float *ContactResult = Contact(ContactCircle1, ContactCircle2, 4, 5, 0.8);
+    float *SUResultPhase = SetPhase(SUResult, 3);
+    float *SDResultPhase = SetPhase(SDResult, 3);
+    float *OffsetResultPhase = SetPhase(OffsetResult, 3);
+    float *SmoothContactResult = ContactSmooth(SmoothContactCircle1, SmoothContactCircle2, 4, 5, 5.0f, 0.8);
 
-    float *PhaseChangeUnderContact = Under(PhaseChangeResult, ContactResult);
-    float *phases = Over(OverResult, PhaseChangeUnderContact);
+    float *phases = Over(Over(Over(OverResult, SmoothContactResult), Over(PhaseChangeResult, ContactResult)), Over(SUResultPhase, Over(SDResultPhase, OffsetResultPhase)));
 
     free(OverCircle1Phase);
     free(OverCircle2Phase);
     free(PhaseChangeCircle1Phase);
-    free(ContactCircle1Phase);
-    free(ContactCircle2Phase);
+    free(SUResultPhase);
+    free(SDResultPhase);
+    free(OffsetResultPhase);
     free(OverResult);
     free(PhaseChangeResult);
-    free(PhaseChangeUnderContact);
     free(ContactResult);
+    free(SmoothContactResult);
     return phases;
 }
 
@@ -186,7 +201,7 @@ float *IceCone(vec2 point)
     float *StrawberryScoopPhase = SetPhase(StrawberryScoop, 1);
     float *VanillaScoopPhase = SetPhase(VanillaScoop, 2);
 
-    float *IceCreamBase = Contact(ChocolateScoop, VanillaScoop, 0, 2, 0.1f);
+    float *IceCreamBase = Contact(ChocolateScoop, VanillaScoop, 0, 2, 0.2f);
     float *IceCream = Over(IceCreamBase, StrawberryScoopPhase);
 
     

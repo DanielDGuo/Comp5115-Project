@@ -14,7 +14,7 @@
 
 #define CONTOURS false
 #define CONTOUR_SPACING 10.0f
-#define CONTOUR_THICKNESS 0.05f
+#define CONTOUR_THICKNESS 0.1f
 
 
 static Uint8 clampColour(float value)
@@ -55,10 +55,10 @@ int main(int argc, char *argv[])
 
     SDL_RenderClear(renderer);
 
-    // const PhaseColours *phase_colours = GetPhaseColours(Default);
+    const PhaseColours *phase_colours = GetPhaseColours(Default);
     // const PhaseColours *phase_colours = GetPhaseColours(Greyscale);
-    // const PhaseColours *phase_colours = GetPhaseColours(IceCone);
-    const PhaseColours *phase_colours = GetPhaseColours(SandTimer);
+    // const PhaseColours *phase_colours = GetPhaseColours(Neapolitan);
+    // const PhaseColours *phase_colours = GetPhaseColours(SandTimer);
 
     for (int y = 0; y < WINDOW_HEIGHT; ++y)
     {
@@ -68,12 +68,12 @@ int main(int argc, char *argv[])
 
             // get the multiphase setup for the current point
             // float *phases = ExampleMultiphaseSetup(point);
-            // float *phases = CircleOperations(point);
+            float *phases = CircleOperations(point);
             // float *phases = SinglePhaseExample(point);
             // float *phases = SinglePhaseUnionExample(point);
             // float *phases = OtherShapes(point);
             // float *phases = IceCone(point);
-            float *phases = Hourglass(point);
+            // float *phases = Hourglass(point);
 
             float sdf = MinPhase(phases);
             int phaseIndex = MinPhaseIndex(phases);
